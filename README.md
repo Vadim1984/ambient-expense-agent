@@ -48,6 +48,35 @@ agents-cli playground
 
 You can also use features from the [ADK](https://adk.dev/) CLI with `uv run adk`.
 
+## Testing the Pub/Sub Trigger
+
+`agents-cli playground` (`adk web`) only serves the dev UI - it does not register the
+`/trigger/pubsub` endpoint. To test the ambient trigger, run the real FastAPI app instead:
+
+```bash
+uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 8081
+```
+
+Then POST a simulated Pub/Sub push message:
+
+```bash
+PAYLOAD='{"amount":45,"submitter":"bob@company.com","category":"meals","description":"Team lunch","date":"2026-04-12"}'
+B64=$(printf '%s' "$PAYLOAD" | base64)
+curl -s http://localhost:8081/apps/app/trigger/pubsub \
+  -H "Content-Type: application/json" \
+  -d "{\"message\":{\"data\":\"$B64\"},\"attributes\":{\"source\":\"test\"},\"subscription\":\"test-sub\"}"
+```
+
+Inspect the resulting session in the dev UI (`userId` is derived from the `subscription` field above):
+
+```
+http://localhost:8081/dev-ui/?app=app&userId=test-sub
+```
+
+> `_local_dev_trigger_verifier` in `app/fast_api_app.py` disables trigger auth for local
+> testing only. Before deploying, replace it with `trigger_oidc_audience` set to the Cloud
+> Run service URL so Pub/Sub push requests are verified by OIDC token.
+
 ## Commands
 
 | Command              | Description                                                                                 |

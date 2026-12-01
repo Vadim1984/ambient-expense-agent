@@ -57,6 +57,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+async def _local_dev_trigger_verifier(request) -> None:
+    """No-op trigger auth for local testing only.
+
+    Before deploying, replace this with trigger_oidc_audience set to the
+    Cloud Run service URL so Pub/Sub push requests are verified by OIDC token.
+    """
+    return None
+
+
 app: FastAPI = get_fast_api_app(
     agents_dir=AGENT_DIR,
     web=True,
@@ -65,7 +74,8 @@ app: FastAPI = get_fast_api_app(
     session_service_uri=services.SESSION_SERVICE_URI,
     otel_to_cloud=otel_to_cloud,
     lifespan=lifespan,
-    trigger_sources=["pubsub"]
+    trigger_sources=["pubsub"],
+    trigger_auth_verifier=_local_dev_trigger_verifier,
 )
 app.title = "ambient-expense-agent"
 app.description = "API for interacting with the Agent ambient-expense-agent"
