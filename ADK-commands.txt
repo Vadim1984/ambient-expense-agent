@@ -1,0 +1,27 @@
+1) Run the following command to scaffold the minimal ADK template: agents-cli scaffold create ambient-expense-agent --prototype --yes
+2) Navigate into your new directory, and install your project dependencies: => cd ambient-expense-agent, agents-cli install
+3) When you're ready to move from local testing to a production deployment, optionally add a deployment target without re-scaffolding by running: agents-cli scaffold enhance --deployment-target cloud_run
+4) The playground is the fastest way to verify agent behavior interactively. You can launch it from the project directory by running ===> agents-cli playground
+
+
+================
+Scaffold via Antigravity
+
+Instead of running the commands yourself, you can scaffold by describing your intent directly to the coding agent. Antigravity will run the scaffold and install commands, confirm completion, summarize the generated files, and prepare for your first build step instructions.
+
+Here is the prompt you can use to initiate this process:
+
+Load your google-agents-cli-scaffold skill. Create a new directory called "ambient-expense-agent" and initialize it with the ADK starter template. Tell me when it's ready and walk me through the project structure.
+================
+
+
+PROMPT:
+
+I'm building an ambient expense-approval agent as an ADK 2.0 graph workflow. 
+An expense report arrives as a JSON event with amount, submitter, category, description, and date. 
+Apply one rule: under $100, auto-approve instantly with no LLM involved.
+At $100 or more, send to an LLM reviewer for risk analysis, then pause the workflow for a human to approve or reject. 
+Keep the dollar threshold and routing in Python code - the model is only for the risk judgment.
+
+========== DEV =====
+swagger : http://localhost:8080/docs
